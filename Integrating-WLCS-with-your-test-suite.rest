@@ -1,0 +1,46 @@
+Using ``wlcs``
+--------------
+
+``wlcs`` is expected to be primarily used by compositor test-suites. To integrate into your testsuite you need to (a) build an integration library, and (b) run the ``wlcs`` binary, with that integration library, as a part of your suite.
+
+The ``pkg-config`` files contain the path to the test runner in the ``test_runner`` variable. By default, ``wlcs`` also builds test-runners with the ASan, TSan and UBsan sanitisers enabled; these are available with the ``.asan``, ``.tsan``, and ``.ubsan`` suffices.
+
+The test runner can be invoked as ``/path/to/wlcs INTEGRATIION_MODULE [ARGS]``, where ``[ARGS]`` is any combination of GTest-supported options (see ``--help`` for a list) or compositor-specific command line options.
+
+Example build-system integration
+********************************
+For meson:
+::
+    deps_wlcs = dependency('wlcs')
+    wlcs_integration = shared_library(
+        'wlcs-integration',
+        srcs_wlcs, 
+        include_directories: include_directories(whatever),
+        dependencies: deps_wlcs,
+        name_prefix: '',
+        install: false
+    )
+    wlcs_binary = find_program(deps_wlcs.get_pkgconfig_variable('test_runner'))
+    test('WLCS', wlcs_binary, args : [ wlcs_integration.full_path() ])
+
+
+For CMake:
+::
+    add_library(
+        miral_wlcs_integration MODULE    
+        miral_integration.cpp
+    )
+    set_target_properties(
+        miral_wlcs_integration PROPERTIES
+        PREFIX ""
+    )
+    pkg_get_variable(WLCS_BINARY wlcs test_runner)
+    add_test(NAME wlcs ${WLCS_BINARY} ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/miral_wlcs_integration.so)
+
+Compositor integration module
+*****************************
+``wlcs`` relies on the compositor-under-test providing a set of hooks to create a display server, start the mainloop, create fake input devices, and so on. These are versioned via a provide ``version`` field in the various structures, which should be set to whatever version the integration module supports.
+
+All the initial entry points are found in `wlcs/display_server.h <https://github.com/MirServer/wlcs/blob/master/include/wlcs/display_server.h>`_. Particularly, the ``wlcs`` test runner begins execution by loading the ``wlcs_server_integration`` symbol and constructing all other objects from there.
+
+For ease of debugging ``wlcs`` is set up to make it easy to run both the test code and the compositor under test in the same process; this makes tracing from test code to server code and back again easier. If the architecture of your compositor makes that difficult, your wlcs integration can choose to ``fork()/exec()`` and interact with your compositor over whatever RPC mechanism you choose.
