@@ -1,7 +1,10 @@
 Using ``wlcs``
 --------------
 
-``wlcs`` is expected to be primarily used by compositor test-suites. To integrate into your testsuite you need to (a) build a test fixture library, and (b) run the ``wlcs`` binary, with that test fixture library, as a part of your suite.
+``wlcs`` is expected to be primarily used by compositor test-suites. To integrate into your test suite you need to:
+
+1. build a `test fixture <https://en.wikipedia.org/wiki/Test_fixture>`_ library; and,
+2. run the ``wlcs`` binary, with that test fixture library, as a part of your test suite.
 
 Example from Mir
 ****************
@@ -41,19 +44,19 @@ This example shows running just the tests for ``xdg_toplevel`` against Mir:
 Here, ``lib/miral_wlcs_integration.so`` is the test fixture, and you can see we can pass a GTest option (``--gtest_filter=XdgToplevelStable*``) to restrict the set of tests run. We could also have passed compositor-specific options to the ``wlcs`` invocation; these will be passed to the test fixture. 
 
 
-Integrating ``wlcs`` with your testsuite
-****************************************
+Integrating ``wlcs`` with your test suite
+*****************************************
 
 As is traditional for a development dependency, ``wlcs`` ships with ``pkg-config`` files. The ``pkg-config`` files contain both the necessary compiler and linker flags to build your compositor's test fixture library, but also the path to the test runner in the ``test_runner`` variable. By default, ``wlcs`` also builds test-runners with the ASan, TSan and UBsan sanitisers enabled; these are available with the ``.asan``, ``.tsan``, and ``.ubsan`` suffices.
 
 The test runner can be invoked as ``/path/to/wlcs TEST_FIXTURE [ARGS]``, where ``[ARGS]`` is any combination of GTest-supported options (see ``--help`` for a list) or compositor-specific command line options.
 
-Writing the test fixture module
-*******************************
+Writing the test fixture library
+********************************
 
-``wlcs`` relies on the compositor-under-test providing a set of hooks to create a display server, start the mainloop, create fake input devices, and so on. These are versioned via a provide ``version`` field in the various structures, which should be set to whatever version the test fixture supports.
+``wlcs`` relies on the test fixture providing a set of hooks to: create a display server, start the mainloop, create fake input devices, and so on. These are versioned via a provide ``version`` field in the various structures, which should be set to whatever version the test fixture supports.
 
-All the initial entry points are found in `wlcs/display_server.h <https://github.com/MirServer/wlcs/blob/master/include/wlcs/display_server.h>`_. Particularly, the ``wlcs`` test runner begins execution by loading the ``wlcs_server_integration`` symbol and constructing all other objects from there.
+The signatures for the initial entry point and these hooks are found in `wlcs/display_server.h <https://github.com/MirServer/wlcs/blob/master/include/wlcs/display_server.h>`_. Particularly, the ``wlcs`` test runner begins execution by loading the ``wlcs_server_integration`` symbol and constructing all other objects from there.
 
 You can find Mir's test fixture implementation `here <https://github.com/MirServer/mir/blob/master/tests/acceptance-tests/wayland/miral_integration.cpp>`_. While a lot of this is Mir-specific infrastructure, the ``wlcs`` entry point is `here <https://github.com/MirServer/mir/blob/dd9db86209913d1a3a7ae029e6705674cd0b62b0/tests/acceptance-tests/wayland/miral_integration.cpp#L1038>`_, which `sets up a Mir server <https://github.com/MirServer/mir/blob/dd9db86209913d1a3a7ae029e6705674cd0b62b0/tests/acceptance-tests/wayland/miral_integration.cpp#L679>`_ and so on.
 
