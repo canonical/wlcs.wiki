@@ -54,7 +54,7 @@ The test runner can be invoked as ``/path/to/wlcs TEST_FIXTURE [ARGS]``, where `
 Writing the test fixture library
 ********************************
 
-``wlcs`` relies on the test fixture providing a set of hooks to: create a display server, start the mainloop, create fake input devices, and so on. These are versioned via a provide ``version`` field in the various structures, which should be set to whatever version the test fixture supports.
+``wlcs`` relies on the test fixture providing a set of hooks to create a display server, start the mainloop, create fake input devices, and so on. These are versioned via a provided ``version`` field in the various structures, which should be set to whatever version the test fixture supports.
 
 The signatures for the initial entry point and these hooks are found in `wlcs/display_server.h <https://github.com/MirServer/wlcs/blob/master/include/wlcs/display_server.h>`_. Particularly, the ``wlcs`` test runner begins execution by loading the ``wlcs_server_integration`` symbol and constructing all other objects from there.
 
